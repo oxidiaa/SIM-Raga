@@ -55,7 +55,7 @@
                     <a href="{{ route('public.gors') }}" class="hover:text-[#112d4e] transition {{ request()->routeIs('public.gors*') ? 'text-[#112d4e]' : '' }}">Daftar GOR</a>
                     <a href="{{ route('public.facilities') }}" class="hover:text-[#112d4e] transition {{ request()->routeIs('public.facilities') ? 'text-[#112d4e]' : '' }}">Fasilitas</a>
                     <a href="{{ route('public.calendar') }}" class="hover:text-[#112d4e] transition {{ request()->routeIs('public.calendar') ? 'text-[#112d4e]' : '' }}">Kalender</a>
-                    <a href="{{ route('home') }}#cara-booking" class="hover:text-[#112d4e] transition">Cara Booking</a>
+                    <a href="{{ route('booking.track') }}" class="hover:text-[#112d4e] transition {{ request()->routeIs('booking.track') ? 'text-[#112d4e]' : '' }}">Cek Pesanan</a>
                     <a href="{{ route('public.announcements') }}" class="hover:text-[#112d4e] transition {{ request()->routeIs('public.announcements') ? 'text-[#112d4e]' : '' }}">Informasi</a>
                     <a href="{{ route('home') }}#kontak" class="hover:text-[#112d4e] transition">Kontak</a>
                 </nav>
@@ -88,6 +88,7 @@
                 <a href="{{ route('public.gors') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100">Daftar GOR</a>
                 <a href="{{ route('public.facilities') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100">Fasilitas</a>
                 <a href="{{ route('public.calendar') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100">Kalender</a>
+                <a href="{{ route('booking.track') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100">Cek Pesanan</a>
                 <a href="{{ route('public.announcements') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100">Informasi</a>
                 <div class="pt-2 flex flex-col gap-2">
                     <a href="{{ route('booking.create') }}" class="w-full text-center px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Booking Sekarang</a>

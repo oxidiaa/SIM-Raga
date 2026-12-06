@@ -1,5 +1,5 @@
 @extends('layouts.dashboard')
-@section('page-title', 'Dashboard Pelanggan')
+@section('page-title', 'Dashboard User')
 
 @section('content')
 <div class="space-y-6">

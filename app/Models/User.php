@@ -98,19 +98,14 @@ class User extends Authenticatable
         return $this->hasRole(Role::SUPER_ADMIN);
     }
 
-    public function isAdminGor(): bool
+    public function isAdmin(): bool
     {
-        return $this->hasRole(Role::ADMIN_GOR);
+        return $this->hasRole(Role::ADMIN);
     }
 
-    public function isPetugas(): bool
+    public function isUser(): bool
     {
-        return $this->hasRole(Role::PETUGAS);
-    }
-
-    public function isPelanggan(): bool
-    {
-        return $this->hasRole(Role::PELANGGAN);
+        return $this->hasRole(Role::USER);
     }
 
     public function assignedGorIds(): array
@@ -119,15 +114,19 @@ class User extends Authenticatable
             return Gor::pluck('id')->all();
         }
 
-        return $this->assignedGors()->pluck('gor.id')->all();
+        if ($this->isAdmin()) {
+            $assigned = $this->assignedGors()->pluck('gor.id')->all();
+
+            return ! empty($assigned) ? $assigned : Gor::pluck('id')->all();
+        }
+
+        return [];
     }
 
     public function dashboardRoute(): string
     {
         return match ($this->role?->name) {
-            Role::SUPER_ADMIN => 'admin.dashboard',
-            Role::ADMIN_GOR => 'admin-gor.dashboard',
-            Role::PETUGAS => 'petugas.dashboard',
+            Role::SUPER_ADMIN, Role::ADMIN => 'admin.dashboard',
             default => 'pelanggan.dashboard',
         };
     }

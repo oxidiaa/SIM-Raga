@@ -64,10 +64,10 @@ class AuthController extends Controller
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        $pelangganRole = Role::where('name', Role::PELANGGAN)->firstOrFail();
+        $userRole = Role::where('name', Role::USER)->firstOrFail();
 
         $user = User::create([
-            'role_id' => $pelangganRole->id,
+            'role_id' => $userRole->id,
             'name' => $data['name'],
             'email' => $data['email'],
             'phone' => $data['phone'],

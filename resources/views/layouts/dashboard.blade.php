@@ -34,8 +34,8 @@
 
             <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-sm">
                 @php($user = auth()->user())
-                @if($user->isSuperAdmin() || $user->isAdminGor())
-                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.dashboard') || request()->routeIs('admin-gor.dashboard') ? 'bg-emerald-600 text-white font-semibold' : 'hover:bg-white/10 text-slate-300' }}">
+                @if($user->isSuperAdmin() || $user->isAdmin())
+                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.dashboard') ? 'bg-emerald-600 text-white font-semibold' : 'hover:bg-white/10 text-slate-300' }}">
                         <span>📊</span><span x-show="sidebarOpen">Dashboard</span>
                     </a>
                     <a href="{{ route('admin.gor.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.gor.*') ? 'bg-emerald-600 text-white font-semibold' : 'hover:bg-white/10 text-slate-300' }}">
@@ -81,13 +81,6 @@
                             <span>🛡️</span><span x-show="sidebarOpen">Log Aktivitas</span>
                         </a>
                     @endif
-                @elseif($user->isPetugas())
-                    <a href="{{ route('petugas.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('petugas.dashboard') ? 'bg-emerald-600 text-white font-semibold' : 'hover:bg-white/10 text-slate-300' }}">
-                        <span>📋</span><span x-show="sidebarOpen">Jadwal & Check-In</span>
-                    </a>
-                    <a href="{{ route('public.calendar') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition hover:bg-white/10 text-slate-300">
-                        <span>📅</span><span x-show="sidebarOpen">Kalender Lapangan</span>
-                    </a>
                 @else
                     <a href="{{ route('pelanggan.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('pelanggan.dashboard') ? 'bg-emerald-600 text-white font-semibold' : 'hover:bg-white/10 text-slate-300' }}">
                         <span>🏠</span><span x-show="sidebarOpen">Dashboard</span>

@@ -1,10 +1,10 @@
 @extends('layouts.dashboard')
-@section('page-title', 'Manajemen Pengguna & Petugas')
+@section('page-title', 'Data Pengguna')
 
 @section('content')
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
     <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 h-fit">
-        <h2 class="font-extrabold text-[#112d4e] mb-4">Tambah Pengguna / Petugas</h2>
+        <h2 class="font-extrabold text-[#112d4e] mb-4">Tambah Pengguna (Superadmin / Admin / User)</h2>
         <form method="POST" action="{{ route('admin.users.store') }}" class="space-y-3">
             @csrf
             <div>
@@ -28,7 +28,7 @@
                 </select>
             </div>
             <div>
-                <label class="block text-xs font-bold mb-1">Penugasan GOR (untuk Admin GOR / Petugas)</label>
+                <label class="block text-xs font-bold mb-1">Penugasan GOR (opsional untuk role Admin)</label>
                 <select name="gor_id" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
                     <option value="">-- Tidak Ditugaskan / Semua --</option>
                     @foreach($gors as $g)

@@ -1,5 +1,5 @@
 @extends('layouts.dashboard')
-@section('page-title', auth()->user()->isSuperAdmin() ? 'Dashboard Super Admin' : 'Dashboard Admin GOR')
+@section('page-title', auth()->user()->isSuperAdmin() ? 'Dashboard Superadmin' : 'Dashboard Admin')
 
 @section('content')
 <div class="space-y-6">

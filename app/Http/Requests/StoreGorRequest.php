@@ -8,7 +8,7 @@ class StoreGorRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isSuperAdmin() || $this->user()?->isAdminGor();
+        return $this->user()?->isSuperAdmin() || $this->user()?->isAdmin();
     }
 
     public function rules(): array

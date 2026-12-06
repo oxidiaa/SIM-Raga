@@ -72,6 +72,28 @@
         @endif
     @endcan
 
+    @can('checkIn', $booking)
+        @if(in_array($booking->status, ['confirmed', 'checked_in']))
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-extrabold text-[#112d4e]">Verifikasi Kedatangan & Check-In</h3>
+                    <p class="text-xs text-slate-500">Gunakan tombol ini setelah memindai barcode/QR struk pemesan di lokasi GOR.</p>
+                </div>
+                @if($booking->status === 'confirmed')
+                    <form method="POST" action="{{ route('admin.bookings.checkin', $booking) }}">
+                        @csrf
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Check-In Pemesan</button>
+                    </form>
+                @elseif($booking->status === 'checked_in')
+                    <form method="POST" action="{{ route('admin.bookings.complete', $booking) }}">
+                        @csrf
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#112d4e] hover:bg-[#0b1f33] text-white text-sm font-bold">Tandai Selesai</button>
+                    </form>
+                @endif
+            </div>
+        @endif
+    @endcan
+
     <div class="bg-white rounded-2xl border border-slate-200 p-6">
         <h3 class="font-extrabold text-[#112d4e] mb-3">Pembayaran</h3>
         @forelse($booking->payments as $p)

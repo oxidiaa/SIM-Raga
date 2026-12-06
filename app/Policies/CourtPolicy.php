@@ -9,7 +9,7 @@ class CourtPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isSuperAdmin() || $user->isAdminGor() || $user->isPetugas();
+        return $user->isSuperAdmin() || $user->isAdmin();
     }
 
     public function view(User $user, Court $court): bool
@@ -23,7 +23,7 @@ class CourtPolicy
 
     public function create(User $user): bool
     {
-        return $user->isSuperAdmin() || $user->isAdminGor();
+        return $user->isSuperAdmin() || $user->isAdmin();
     }
 
     public function update(User $user, Court $court): bool
@@ -32,11 +32,11 @@ class CourtPolicy
             return true;
         }
 
-        return $user->isAdminGor() && in_array($court->gor_id, $user->assignedGorIds(), true);
+        return $user->isAdmin() && in_array($court->gor_id, $user->assignedGorIds(), true);
     }
 
     public function delete(User $user, Court $court): bool
     {
-        return $user->isSuperAdmin() || ($user->isAdminGor() && in_array($court->gor_id, $user->assignedGorIds(), true));
+        return $user->isSuperAdmin() || ($user->isAdmin() && in_array($court->gor_id, $user->assignedGorIds(), true));
     }
 }

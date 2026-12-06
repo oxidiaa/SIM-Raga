@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Gor;
 use App\Models\Payment;
 use App\Models\Refund;
+use App\Services\ActivityLogService;
 use App\Services\BookingService;
 use App\Services\PaymentService;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +19,8 @@ class BookingManagementController extends Controller
 {
     public function __construct(
         protected BookingService $bookingService,
-        protected PaymentService $paymentService
+        protected PaymentService $paymentService,
+        protected ActivityLogService $activityLogService
     ) {}
 
     public function index(Request $request): View
@@ -80,6 +82,39 @@ class BookingManagementController extends Controller
         }
 
         return back()->with('success', "Booking {$booking->booking_code} ditolak.");
+    }
+
+    public function checkIn(Booking $booking): RedirectResponse
+    {
+        $this->authorize('checkIn', $booking);
+
+        if ($booking->status !== Booking::STATUS_CONFIRMED) {
+            return back()->withErrors(['checkin' => 'Hanya booking berstatus Disetujui yang dapat di-check-in.']);
+        }
+
+        $booking->update([
+            'status' => Booking::STATUS_CHECKED_IN,
+            'checked_in_at' => now(),
+            'checked_in_by' => Auth::id(),
+        ]);
+
+        $this->activityLogService->log('booking.checked_in', $booking, "Check-in booking {$booking->booking_code} oleh " . Auth::user()->name);
+
+        return back()->with('success', "Pemesan {$booking->customer_name} ({$booking->booking_code}) berhasil check-in.");
+    }
+
+    public function complete(Booking $booking): RedirectResponse
+    {
+        $this->authorize('checkIn', $booking);
+
+        if ($booking->status !== Booking::STATUS_CHECKED_IN) {
+            return back()->withErrors(['complete' => 'Booking harus berstatus Checked-In sebelum diselesaikan.']);
+        }
+
+        $booking->update(['status' => Booking::STATUS_COMPLETED]);
+        $this->activityLogService->log('booking.completed', $booking, "Booking {$booking->booking_code} selesai.");
+
+        return back()->with('success', "Booking {$booking->booking_code} ditandai selesai.");
     }
 
     public function cancel(Request $request, Booking $booking): RedirectResponse

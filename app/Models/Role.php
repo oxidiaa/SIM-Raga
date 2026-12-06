@@ -8,9 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Role extends Model
 {
     public const SUPER_ADMIN = 'super_admin';
-    public const ADMIN_GOR = 'admin_gor';
-    public const PETUGAS = 'petugas';
-    public const PELANGGAN = 'pelanggan';
+    public const ADMIN = 'admin';
+    public const USER = 'user';
 
     protected $fillable = [
         'name',

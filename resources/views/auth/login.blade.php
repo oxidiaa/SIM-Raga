@@ -38,15 +38,15 @@
 
         <p class="text-center text-sm text-slate-600 mt-6">
             Belum punya akun?
-            <a href="{{ route('register') }}" class="font-bold text-emerald-600 hover:underline">Daftar Pelanggan</a>
+            <a href="{{ route('register') }}" class="font-bold text-emerald-600 hover:underline">Daftar Akun User</a>
+            <span class="block text-xs text-slate-400 mt-1">Atau <a href="{{ route('booking.create') }}" class="underline text-[#112d4e] font-semibold">pesan langsung tanpa akun</a></span>
         </p>
 
         <div class="mt-6 pt-5 border-t border-slate-100 text-xs text-slate-500 space-y-1">
-            <p class="font-semibold text-slate-700">Akun Demo (Password: <code class="bg-slate-100 px-1 rounded">password</code>):</p>
-            <p>Super Admin: <code class="bg-slate-100 px-1 rounded">superadmin@disparpora-karawang.go.id</code></p>
-            <p>Admin GOR 1: <code class="bg-slate-100 px-1 rounded">admingor1@disparpora-karawang.go.id</code></p>
-            <p>Petugas 1: <code class="bg-slate-100 px-1 rounded">petugas1@disparpora-karawang.go.id</code></p>
-            <p>Pelanggan: <code class="bg-slate-100 px-1 rounded">pelanggan@example.com</code></p>
+            <p class="font-semibold text-slate-700">Akun Demo 3 Role (Password: <code class="bg-slate-100 px-1 rounded">password</code>):</p>
+            <p>Superadmin: <code class="bg-slate-100 px-1 rounded">superadmin@disparpora-karawang.go.id</code></p>
+            <p>Admin: <code class="bg-slate-100 px-1 rounded">admin1@disparpora-karawang.go.id</code></p>
+            <p>User: <code class="bg-slate-100 px-1 rounded">user@example.com</code></p>
         </div>
     </div>
 </div>

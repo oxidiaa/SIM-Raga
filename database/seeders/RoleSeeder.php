@@ -12,23 +12,18 @@ class RoleSeeder extends Seeder
         $roles = [
             [
                 'name' => Role::SUPER_ADMIN,
-                'display_name' => 'Super Admin',
-                'description' => 'Administrator penuh DISPARPORA Kabupaten Karawang.',
+                'display_name' => 'Superadmin',
+                'description' => 'Administrator utama DISPARPORA Kabupaten Karawang dengan akses penuh.',
             ],
             [
-                'name' => Role::ADMIN_GOR,
-                'display_name' => 'Admin GOR',
-                'description' => 'Pengelola operasional untuk GOR yang ditugaskan.',
+                'name' => Role::ADMIN,
+                'display_name' => 'Admin',
+                'description' => 'Pengelola operasional GOR, jadwal, reservasi, pembayaran, dan check-in.',
             ],
             [
-                'name' => Role::PETUGAS,
-                'display_name' => 'Petugas Lapangan',
-                'description' => 'Petugas verifikasi kedatangan dan check-in pelanggan di GOR.',
-            ],
-            [
-                'name' => Role::PELANGGAN,
-                'display_name' => 'Pelanggan',
-                'description' => 'Masyarakat umum yang melakukan reservasi fasilitas olahraga.',
+                'name' => Role::USER,
+                'display_name' => 'User',
+                'description' => 'Pengguna terdaftar layanan reservasi fasilitas olahraga.',
             ],
         ];
 

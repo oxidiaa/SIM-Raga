@@ -11,9 +11,9 @@
         slotsUrl: '{{ route('api.booking.slots') }}'
      })">
     <div class="mb-8">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Reservasi Online</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Reservasi Online — Tanpa Wajib Akun</span>
         <h1 class="text-3xl font-extrabold text-[#112d4e] mt-1">Booking Lapangan Olahraga</h1>
-        <p class="text-sm text-slate-500 mt-1">Ikuti 8 langkah mudah untuk memesan lapangan di GOR Kabupaten Karawang.</p>
+        <p class="text-sm text-slate-500 mt-1">Pemesanan dapat dilakukan langsung tanpa harus login/registrasi. Struk & barcode pesanan akan langsung muncul di layar serta dikirim ke Email dan WhatsApp Anda.</p>
     </div>
 
     <form method="POST" action="{{ route('booking.store') }}" class="space-y-6">

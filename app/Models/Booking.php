@@ -24,6 +24,7 @@ class Booking extends Model
     protected $fillable = [
         'uuid',
         'booking_code',
+        'access_token',
         'user_id',
         'gor_id',
         'customer_name',
@@ -75,7 +76,18 @@ class Booking extends Model
             if (empty($booking->uuid)) {
                 $booking->uuid = (string) Str::ulid();
             }
+            if (empty($booking->access_token)) {
+                $booking->access_token = Str::random(40);
+            }
         });
+    }
+
+    public function receiptUrl(): string
+    {
+        return route('booking.show', [
+            'bookingCode' => $this->booking_code,
+            'token' => $this->access_token,
+        ]);
     }
 
     public function user(): BelongsTo

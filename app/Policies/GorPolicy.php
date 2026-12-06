@@ -9,7 +9,7 @@ class GorPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isSuperAdmin() || $user->isAdminGor();
+        return $user->isSuperAdmin() || $user->isAdmin();
     }
 
     public function view(User $user, Gor $gor): bool
@@ -32,7 +32,7 @@ class GorPolicy
             return true;
         }
 
-        return $user->isAdminGor() && in_array($gor->id, $user->assignedGorIds(), true);
+        return $user->isAdmin() && in_array($gor->id, $user->assignedGorIds(), true);
     }
 
     public function delete(User $user, Gor $gor): bool

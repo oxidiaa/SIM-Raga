@@ -1,12 +1,12 @@
 @extends('layouts.public')
-@section('title', 'Daftar Akun Pelanggan — SIM-RAGA')
+@section('title', 'Daftar Akun User — SIM-RAGA')
 
 @section('content')
 <div class="max-w-lg mx-auto my-12 px-4">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
         <div class="text-center mb-6">
-            <h1 class="text-2xl font-extrabold text-[#112d4e]">Registrasi Pelanggan</h1>
-            <p class="text-sm text-slate-500 mt-1">Buat akun untuk melakukan reservasi GOR di Kabupaten Karawang</p>
+            <h1 class="text-2xl font-extrabold text-[#112d4e]">Registrasi Akun User</h1>
+            <p class="text-sm text-slate-500 mt-1">Opsional — buat akun untuk menyimpan riwayat reservasi di dashboard pribadi Anda</p>
         </div>
 
         <form method="POST" action="{{ route('register') }}" class="space-y-4">

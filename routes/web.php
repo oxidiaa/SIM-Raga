@@ -14,7 +14,6 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\Pelanggan\DashboardController as PelangganDashboardController;
-use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\Webhook\MidtransWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -28,25 +27,23 @@ Route::get('/kalender', [PublicController::class, 'calendar'])->name('public.cal
 Route::get('/api/calendar-events', [PublicController::class, 'calendarEvents'])->name('api.calendar.events');
 Route::get('/informasi', [PublicController::class, 'announcements'])->name('public.announcements');
 
-// Booking Flow (Public & Authenticated)
+// Booking Flow — Dapat dilakukan TANPA akun (Guest) maupun dengan akun User
+Route::get('/booking', [BookingController::class, 'create'])->name('booking.create');
 Route::get('/api/booking/courts', [BookingController::class, 'getCourts'])->name('api.booking.courts');
 Route::get('/api/booking/slots', [BookingController::class, 'getAvailableSlots'])->name('api.booking.slots');
+Route::post('/booking', [BookingController::class, 'store'])->middleware('throttle:15,1')->name('booking.store');
+Route::get('/cek-pesanan', [BookingController::class, 'trackForm'])->name('booking.track');
+Route::post('/cek-pesanan', [BookingController::class, 'trackSearch'])->middleware('throttle:15,1')->name('booking.track.search');
+Route::get('/booking/{bookingCode}', [BookingController::class, 'show'])->name('booking.show');
+Route::post('/booking/{bookingCode}/payment', [BookingController::class, 'submitPayment'])->name('booking.payment');
+Route::get('/booking/{bookingCode}/invoice-pdf', [BookingController::class, 'downloadInvoice'])->name('booking.invoice.pdf');
+Route::get('/booking/{bookingCode}/ticket-pdf', [BookingController::class, 'downloadTicket'])->name('booking.ticket.pdf');
 Route::get('/verifikasi/{bookingCode}', [BookingController::class, 'verify'])->name('booking.verify');
-
-// Booking wajib login: setiap reservasi terikat ke akun & hanya dapat diakses pemiliknya/petugas GOR terkait.
-Route::middleware('auth')->group(function () {
-    Route::get('/booking', [BookingController::class, 'create'])->name('booking.create');
-    Route::post('/booking', [BookingController::class, 'store'])->middleware('throttle:15,1')->name('booking.store');
-    Route::get('/booking/{bookingCode}', [BookingController::class, 'show'])->name('booking.show');
-    Route::post('/booking/{bookingCode}/payment', [BookingController::class, 'submitPayment'])->name('booking.payment');
-    Route::get('/booking/{bookingCode}/invoice-pdf', [BookingController::class, 'downloadInvoice'])->name('booking.invoice.pdf');
-    Route::get('/booking/{bookingCode}/ticket-pdf', [BookingController::class, 'downloadTicket'])->name('booking.ticket.pdf');
-});
 
 // Midtrans Webhook
 Route::post('/webhook/midtrans', [MidtransWebhookController::class, 'handle'])->name('webhook.midtrans');
 
-// Authentication
+// Authentication (Opsional bagi pemesan yang ingin memiliki akun riwayat reservasi)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -60,8 +57,8 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// Pelanggan Dashboard
-Route::middleware(['auth', 'role:pelanggan'])->prefix('pelanggan')->name('pelanggan.')->group(function () {
+// User Dashboard (Role: user)
+Route::middleware(['auth', 'role:user'])->prefix('pelanggan')->name('pelanggan.')->group(function () {
     Route::get('/dashboard', [PelangganDashboardController::class, 'index'])->name('dashboard');
     Route::get('/booking', [PelangganDashboardController::class, 'bookings'])->name('bookings');
     Route::get('/pembayaran', [PelangganDashboardController::class, 'payments'])->name('payments');
@@ -72,18 +69,8 @@ Route::middleware(['auth', 'role:pelanggan'])->prefix('pelanggan')->name('pelang
     Route::put('/profil/password', [PelangganDashboardController::class, 'updatePassword'])->name('password.change');
 });
 
-// Petugas Dashboard
-Route::middleware(['auth', 'role:petugas,admin_gor,super_admin'])->prefix('petugas')->name('petugas.')->group(function () {
-    Route::get('/dashboard', [PetugasDashboardController::class, 'index'])->name('dashboard');
-    Route::post('/booking/{booking}/check-in', [PetugasDashboardController::class, 'checkIn'])->name('checkin');
-    Route::post('/booking/{booking}/complete', [PetugasDashboardController::class, 'complete'])->name('complete');
-});
-
-// Admin GOR Dashboard redirect alias
-Route::middleware(['auth', 'role:admin_gor'])->get('/admin-gor/dashboard', [AdminDashboardController::class, 'index'])->name('admin-gor.dashboard');
-
-// Super Admin & Admin GOR Shared Management Area
-Route::middleware(['auth', 'role:super_admin,admin_gor'])->prefix('admin')->name('admin.')->group(function () {
+// Superadmin & Admin Management Area (Role: super_admin, admin)
+Route::middleware(['auth', 'role:super_admin,admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // GOR & Schedules
@@ -102,18 +89,20 @@ Route::middleware(['auth', 'role:super_admin,admin_gor'])->prefix('admin')->name
     Route::post('/tarif', [CourtController::class, 'storePricingRule'])->name('pricing.store');
     Route::delete('/tarif/{pricingRule}', [CourtController::class, 'deletePricingRule'])->name('pricing.destroy');
 
-    // Bookings & Payments
+    // Bookings, Check-In & Payments
     Route::get('/bookings', [BookingManagementController::class, 'index'])->name('bookings.index');
     Route::get('/bookings/{booking}', [BookingManagementController::class, 'show'])->name('bookings.show');
     Route::post('/bookings/{booking}/approve', [BookingManagementController::class, 'approve'])->name('bookings.approve');
     Route::post('/bookings/{booking}/reject', [BookingManagementController::class, 'reject'])->name('bookings.reject');
+    Route::post('/bookings/{booking}/check-in', [BookingManagementController::class, 'checkIn'])->name('bookings.checkin');
+    Route::post('/bookings/{booking}/complete', [BookingManagementController::class, 'complete'])->name('bookings.complete');
     Route::post('/bookings/{booking}/cancel', [BookingManagementController::class, 'cancel'])->name('bookings.cancel');
     Route::get('/pembayaran', [BookingManagementController::class, 'payments'])->name('payments.index');
     Route::post('/pembayaran/{payment}/verify', [BookingManagementController::class, 'verifyPayment'])->name('payments.verify');
     Route::post('/pembayaran/{payment}/reject', [BookingManagementController::class, 'rejectPayment'])->name('payments.reject');
     Route::post('/refund/{refund}/process', [BookingManagementController::class, 'processRefund'])->name('refunds.process');
 
-    // Maintenance
+    // Maintenance / Jadwal Libur
     Route::get('/maintenance', [MaintenanceController::class, 'index'])->name('maintenance.index');
     Route::post('/maintenance', [MaintenanceController::class, 'store'])->name('maintenance.store');
     Route::delete('/maintenance/{maintenance}', [MaintenanceController::class, 'destroy'])->name('maintenance.destroy');
@@ -123,7 +112,7 @@ Route::middleware(['auth', 'role:super_admin,admin_gor'])->prefix('admin')->name
     Route::get('/laporan/pdf', [ReportController::class, 'exportPdf'])->name('reports.pdf');
     Route::get('/laporan/excel', [ReportController::class, 'exportExcel'])->name('reports.excel');
 
-    // Super Admin Only Routes
+    // Superadmin Only Routes
     Route::middleware('role:super_admin')->group(function () {
         Route::get('/gor/create', [AdminGorController::class, 'create'])->name('gor.create');
         Route::post('/gor', [AdminGorController::class, 'store'])->name('gor.store');

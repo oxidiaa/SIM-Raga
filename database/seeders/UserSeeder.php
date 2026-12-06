@@ -12,58 +12,43 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $superAdminRole = Role::where('name', Role::SUPER_ADMIN)->firstOrFail();
-        $adminGorRole = Role::where('name', Role::ADMIN_GOR)->firstOrFail();
-        $petugasRole = Role::where('name', Role::PETUGAS)->firstOrFail();
-        $pelangganRole = Role::where('name', Role::PELANGGAN)->firstOrFail();
+        $adminRole = Role::where('name', Role::ADMIN)->firstOrFail();
+        $userRole = Role::where('name', Role::USER)->firstOrFail();
 
         $users = [
             [
-                'name' => 'Super Admin DISPARPORA',
+                'name' => 'Superadmin DISPARPORA',
                 'email' => 'superadmin@disparpora-karawang.go.id',
                 'phone' => '081122334455',
                 'role_id' => $superAdminRole->id,
                 'address' => 'Kantor DISPARPORA Kab. Karawang',
             ],
             [
-                'name' => 'Admin GOR Panatayudha',
-                'email' => 'admingor1@disparpora-karawang.go.id',
+                'name' => 'Admin Stadion Singaperbangsa',
+                'email' => 'admin1@disparpora-karawang.go.id',
                 'phone' => '081234567801',
-                'role_id' => $adminGorRole->id,
+                'role_id' => $adminRole->id,
+                'address' => 'Stadion Singaperbangsa Karawang',
+            ],
+            [
+                'name' => 'Admin GOR Panatayudha',
+                'email' => 'admin2@disparpora-karawang.go.id',
+                'phone' => '081234567802',
+                'role_id' => $adminRole->id,
                 'address' => 'GOR Panatayudha Karawang',
             ],
             [
-                'name' => 'Admin GOR Adiarsa',
-                'email' => 'admingor2@disparpora-karawang.go.id',
-                'phone' => '081234567802',
-                'role_id' => $adminGorRole->id,
-                'address' => 'GOR Adiarsa Karawang',
-            ],
-            [
-                'name' => 'Admin GOR Singaperbangsa',
-                'email' => 'admingor3@disparpora-karawang.go.id',
+                'name' => 'Admin GOR Sport Hall Adiarsa',
+                'email' => 'admin3@disparpora-karawang.go.id',
                 'phone' => '081234567803',
-                'role_id' => $adminGorRole->id,
-                'address' => 'GOR Singaperbangsa Karawang',
-            ],
-            [
-                'name' => 'Petugas GOR Panatayudha',
-                'email' => 'petugas1@disparpora-karawang.go.id',
-                'phone' => '081298765401',
-                'role_id' => $petugasRole->id,
-                'address' => 'Karawang Barat',
-            ],
-            [
-                'name' => 'Petugas GOR Adiarsa',
-                'email' => 'petugas2@disparpora-karawang.go.id',
-                'phone' => '081298765402',
-                'role_id' => $petugasRole->id,
-                'address' => 'Karawang Timur',
+                'role_id' => $adminRole->id,
+                'address' => 'GOR Sport Hall Adiarsa Karawang',
             ],
             [
                 'name' => 'Budi Santoso',
-                'email' => 'pelanggan@example.com',
+                'email' => 'user@example.com',
                 'phone' => '085612345678',
-                'role_id' => $pelangganRole->id,
+                'role_id' => $userRole->id,
                 'address' => 'Jl. Tuparev No. 45, Karawang',
             ],
         ];

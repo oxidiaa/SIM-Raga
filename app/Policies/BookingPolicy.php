@@ -13,11 +13,11 @@ class BookingPolicy
             return true;
         }
 
-        if ($user->isAdminGor() || $user->isPetugas()) {
+        if ($user->isAdmin()) {
             return in_array($booking->gor_id, $user->assignedGorIds(), true);
         }
 
-        return $booking->user_id === $user->id;
+        return $booking->user_id !== null && $booking->user_id === $user->id;
     }
 
     public function cancel(User $user, Booking $booking): bool
@@ -26,11 +26,12 @@ class BookingPolicy
             return true;
         }
 
-        if ($user->isAdminGor()) {
+        if ($user->isAdmin()) {
             return in_array($booking->gor_id, $user->assignedGorIds(), true);
         }
 
-        return $booking->user_id === $user->id
+        return $booking->user_id !== null
+            && $booking->user_id === $user->id
             && in_array($booking->status, [Booking::STATUS_PENDING, Booking::STATUS_CONFIRMED], true);
     }
 
@@ -40,7 +41,7 @@ class BookingPolicy
             return true;
         }
 
-        return $user->isAdminGor() && in_array($booking->gor_id, $user->assignedGorIds(), true);
+        return $user->isAdmin() && in_array($booking->gor_id, $user->assignedGorIds(), true);
     }
 
     public function checkIn(User $user, Booking $booking): bool
@@ -49,7 +50,6 @@ class BookingPolicy
             return true;
         }
 
-        return ($user->isPetugas() || $user->isAdminGor())
-            && in_array($booking->gor_id, $user->assignedGorIds(), true);
+        return $user->isAdmin() && in_array($booking->gor_id, $user->assignedGorIds(), true);
     }
 }

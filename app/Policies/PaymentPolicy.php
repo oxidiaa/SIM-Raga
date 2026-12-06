@@ -18,11 +18,11 @@ class PaymentPolicy
             return true;
         }
 
-        if ($user->isAdminGor() || $user->isPetugas()) {
+        if ($user->isAdmin()) {
             return in_array($booking->gor_id, $user->assignedGorIds(), true);
         }
 
-        return $booking->user_id === $user->id;
+        return $booking->user_id !== null && $booking->user_id === $user->id;
     }
 
     public function verify(User $user, Payment $payment): bool
@@ -31,7 +31,7 @@ class PaymentPolicy
             return true;
         }
 
-        return $user->isAdminGor()
+        return $user->isAdmin()
             && in_array($payment->booking?->gor_id, $user->assignedGorIds(), true);
     }
 }

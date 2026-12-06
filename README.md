@@ -10,11 +10,11 @@ Portal reservasi dan manajemen Gelanggang Olahraga (GOR) berbasis **Laravel 13**
 1. **Multi-GOR & Multi-Unit Lapangan Dinamis**
    - 3 GOR terdaftar: **GOR Singaperbangsa Karawang**, **GOR Panatayudha Karawang**, dan **GOR Adiarsa Karawang**.
    - 5 Cabang Olahraga di tiap GOR (Badminton, Futsal, Basket, Sepak Bola, Voli) dengan jumlah unit lapangan dinamis.
-2. **Sistem Multi-Role & Isolasi Akses**
-   - **Super Admin**: Manajemen penuh seluruh GOR, pengguna, petugas, kategori, tarif, laporan, pengaturan, dan log aktivitas.
-   - **Admin GOR**: Manajemen terbatas pada GOR yang ditugaskan (lapangan, jam operasional, verifikasi pembayaran, pembatalan, laporan GOR).
-   - **Petugas**: Jadwal harian, pencarian kode booking/nama pelanggan, verifikasi kedatangan & check-in.
-   - **Pelanggan**: Registrasi, booking online, pembayaran, riwayat, unduh invoice/tiket PDF, pengajuan pembatalan & refund.
+2. **Sistem 3 Role & Pemesanan Tanpa Wajib Akun (Guest Booking)**
+   - **Superadmin** (`super_admin`): Manajemen penuh seluruh GOR, pengguna, kategori, tarif, laporan, pengaturan sistem, dan log aktivitas.
+   - **Admin** (`admin`): Pengelolaan operasional GOR (lapangan, jadwal operasional, persetujuan/penolakan reservasi, verifikasi pembayaran, check-in barcode/QR, dan laporan).
+   - **User** (`user`): Akun opsional bagi masyarakat yang ingin menyimpan riwayat booking di dashboard pribadi.
+   - **Tanpa Akun (Guest)**: Masyarakat dapat langsung memesan tanpa login; setelah konfirmasi, **struk pesanan beserta QR Code & Barcode langsung muncul di layar** dan dikirim otomatis ke **Email (dengan lampiran PDF)** serta **WhatsApp**, dan dapat dicek ulang kapan saja melalui menu `/cek-pesanan`.
 3. **Booking Engine Anti Double-Booking**
    - 8 langkah booking interaktif (GOR → Olahraga → Lapangan → Tanggal → Slot Real-Time → Data → Ringkasan → Konfirmasi).
    - Menggunakan `DB::transaction()` + pessimistic locking (`lockForUpdate()`).
@@ -79,9 +79,8 @@ Seluruh akun demo menggunakan password: `password`
 
 | Role | Email | Akses |
 | :--- | :--- | :--- |
-| Super Admin | `superadmin@disparpora-karawang.go.id` | Seluruh sistem & 3 GOR |
-| Admin GOR 1 | `admingor1@disparpora-karawang.go.id` | GOR Panatayudha Karawang |
-| Admin GOR 2 | `admingor2@disparpora-karawang.go.id` | GOR Adiarsa Karawang |
-| Admin GOR 3 | `admingor3@disparpora-karawang.go.id` | GOR Singaperbangsa Karawang |
-| Petugas 1 | `petugas1@disparpora-karawang.go.id` | Check-In GOR Panatayudha |
-| Pelanggan | `pelanggan@example.com` | Portal Pelanggan |
+| Superadmin | `superadmin@disparpora-karawang.go.id` | Seluruh sistem & 3 GOR |
+| Admin 1 | `admin1@disparpora-karawang.go.id` | Stadion Singaperbangsa |
+| Admin 2 | `admin2@disparpora-karawang.go.id` | GOR Panatayudha |
+| Admin 3 | `admin3@disparpora-karawang.go.id` | GOR Sport Hall Adiarsa |
+| User | `user@example.com` | Dashboard User (Opsional) |

@@ -104,11 +104,9 @@ class GorAndCourtSeeder extends Seeder
         }
 
         $staffAssignments = [
-            ['email' => 'admingor3@disparpora-karawang.go.id', 'gor' => 'GOR-01', 'position' => 'Kepala Pengelola Stadion Singaperbangsa'],
-            ['email' => 'admingor1@disparpora-karawang.go.id', 'gor' => 'GOR-02', 'position' => 'Kepala Pengelola GOR Panatayudha'],
-            ['email' => 'admingor2@disparpora-karawang.go.id', 'gor' => 'GOR-03', 'position' => 'Kepala Pengelola GOR Sport Hall Adiarsa'],
-            ['email' => 'petugas1@disparpora-karawang.go.id', 'gor' => 'GOR-01', 'position' => 'Petugas Operasional'],
-            ['email' => 'petugas2@disparpora-karawang.go.id', 'gor' => 'GOR-02', 'position' => 'Petugas Operasional'],
+            ['email' => 'admin1@disparpora-karawang.go.id', 'gor' => 'GOR-01', 'position' => 'Admin Pengelola Stadion Singaperbangsa'],
+            ['email' => 'admin2@disparpora-karawang.go.id', 'gor' => 'GOR-02', 'position' => 'Admin Pengelola GOR Panatayudha'],
+            ['email' => 'admin3@disparpora-karawang.go.id', 'gor' => 'GOR-03', 'position' => 'Admin Pengelola GOR Sport Hall Adiarsa'],
         ];
 
         foreach ($staffAssignments as $assign) {
