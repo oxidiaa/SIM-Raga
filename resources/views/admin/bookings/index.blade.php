@@ -13,7 +13,7 @@
         </select>
         <select name="status" class="rounded-xl border border-slate-300 px-3 py-2 text-xs">
             <option value="">Semua Status</option>
-            @foreach(['pending', 'confirmed', 'checked_in', 'completed', 'cancelled', 'expired'] as $s)
+            @foreach(['pending', 'confirmed', 'rejected', 'checked_in', 'completed', 'cancelled', 'expired'] as $s)
                 <option value="{{ $s }}" @selected(request('status') === $s)>{{ ucfirst($s) }}</option>
             @endforeach
         </select>
@@ -30,6 +30,7 @@
                     <th class="py-3">Jadwal</th>
                     <th class="py-3">Total</th>
                     <th class="py-3">Status</th>
+                    <th class="py-3">Pembayaran</th>
                     <th class="py-3 text-right">Aksi</th>
                 </tr>
             </thead>
@@ -42,7 +43,9 @@
                         <td class="py-3 text-xs">{{ $b->booking_date->format('d M Y') }}<br>{{ substr($b->start_time, 0, 5) }} - {{ substr($b->end_time, 0, 5) }}</td>
                         <td class="py-3 font-bold">Rp {{ number_format($b->total_amount, 0, ',', '.') }}</td>
                         <td class="py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold border {{ $b->statusBadgeClass() }}">{{ $b->statusLabel() }}</span></td>
+                        <td class="py-3 text-xs font-semibold">{{ $b->latestPayment?->statusLabel() ?? 'Belum Dibayar' }}</td>
                         <td class="py-3 text-right">
+                            <a href="{{ route('admin.bookings.show', $b) }}" class="text-xs font-bold text-[#112d4e] hover:underline mr-2">Detail</a>
                             @if(in_array($b->status, ['pending', 'confirmed']))
                                 <form method="POST" action="{{ route('admin.bookings.cancel', $b) }}" class="inline" onsubmit="return confirm('Batalkan booking ini?')">
                                     @csrf

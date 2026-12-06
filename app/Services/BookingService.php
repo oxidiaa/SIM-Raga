@@ -62,6 +62,15 @@ class BookingService
                 throw new \RuntimeException('Salah satu slot waktu tidak valid atau tidak aktif.');
             }
 
+            // Slot harus berurutan: jam mulai + durasi yang berkesinambungan (validasi backend).
+            $prevEnd = null;
+            foreach ($slots as $slot) {
+                if ($prevEnd !== null && $slot->start_time !== $prevEnd) {
+                    throw new \RuntimeException('Slot waktu yang dipilih harus berurutan (jam mulai dan durasi berkesinambungan).');
+                }
+                $prevEnd = $slot->end_time;
+            }
+
             // Expire any stale pending bookings for this court/date before checking conflicts.
             $this->releaseExpiredBookingsForDate($court->id, $date);
 
@@ -199,6 +208,63 @@ class BookingService
             'booking_cancelled',
             'Booking Dibatalkan',
             "Reservasi {$booking->booking_code} telah dibatalkan. Alasan: {$reason}"
+        );
+
+        return $booking->fresh();
+    }
+
+    public function approveBooking(Booking $booking, User $actor): Booking
+    {
+        if ($booking->status !== Booking::STATUS_PENDING) {
+            throw new \RuntimeException('Hanya booking berstatus Pending yang dapat disetujui.');
+        }
+
+        DB::transaction(function () use ($booking, $actor) {
+            $booking->update([
+                'status' => Booking::STATUS_CONFIRMED,
+                'approved_at' => now(),
+                'approved_by' => $actor->id,
+            ]);
+            $booking->details()->update(['slot_status' => BookingDetail::SLOT_CONFIRMED]);
+
+            $this->activityLogService->log('booking.approved', $booking, "Booking {$booking->booking_code} disetujui oleh {$actor->name}.");
+        });
+
+        $this->notificationService->sendBookingNotification(
+            $booking,
+            'booking_approved',
+            'Booking Disetujui',
+            "Reservasi {$booking->booking_code} telah disetujui. Tunjukkan e-tiket kepada petugas saat check-in."
+        );
+
+        return $booking->fresh();
+    }
+
+    public function rejectBooking(Booking $booking, string $reason, User $actor): Booking
+    {
+        if ($booking->status !== Booking::STATUS_PENDING) {
+            throw new \RuntimeException('Hanya booking berstatus Pending yang dapat ditolak.');
+        }
+
+        DB::transaction(function () use ($booking, $reason, $actor) {
+            $booking->update([
+                'status' => Booking::STATUS_REJECTED,
+                'cancelled_at' => now(),
+                'cancellation_reason' => $reason,
+            ]);
+            $booking->details()->update(['slot_status' => BookingDetail::SLOT_RELEASED]);
+            $booking->payments()
+                ->whereIn('status', [Payment::STATUS_UNPAID, Payment::STATUS_PENDING])
+                ->update(['status' => Payment::STATUS_FAILED, 'rejection_reason' => $reason]);
+
+            $this->activityLogService->log('booking.rejected', $booking, "Booking {$booking->booking_code} ditolak oleh {$actor->name}. Alasan: {$reason}");
+        });
+
+        $this->notificationService->sendBookingNotification(
+            $booking,
+            'booking_rejected',
+            'Booking Ditolak',
+            "Reservasi {$booking->booking_code} ditolak. Alasan: {$reason}"
         );
 
         return $booking->fresh();

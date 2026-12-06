@@ -19,6 +19,7 @@ class Booking extends Model
     public const STATUS_COMPLETED = 'completed';
     public const STATUS_CANCELLED = 'cancelled';
     public const STATUS_EXPIRED = 'expired';
+    public const STATUS_REJECTED = 'rejected';
 
     protected $fillable = [
         'uuid',
@@ -45,6 +46,9 @@ class Booking extends Model
         'checked_in_by',
         'cancelled_at',
         'cancellation_reason',
+        'approved_at',
+        'approved_by',
+        'reminder_sent_at',
     ];
 
     protected function casts(): array
@@ -54,6 +58,8 @@ class Booking extends Model
             'payment_deadline' => 'datetime',
             'checked_in_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'approved_at' => 'datetime',
+            'reminder_sent_at' => 'datetime',
             'subtotal' => 'decimal:2',
             'discount_amount' => 'decimal:2',
             'extra_fee_amount' => 'decimal:2',
@@ -112,6 +118,11 @@ class Booking extends Model
         return $this->belongsTo(User::class, 'checked_in_by');
     }
 
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
     public function isActiveReservation(): bool
     {
         return in_array($this->status, [
@@ -125,8 +136,9 @@ class Booking extends Model
     public function statusLabel(): string
     {
         return match ($this->status) {
-            self::STATUS_PENDING => 'Menunggu Pembayaran',
-            self::STATUS_CONFIRMED => 'Dikonfirmasi',
+            self::STATUS_PENDING => 'Pending',
+            self::STATUS_REJECTED => 'Ditolak',
+            self::STATUS_CONFIRMED => 'Disetujui',
             self::STATUS_CHECKED_IN => 'Sudah Check-In',
             self::STATUS_COMPLETED => 'Selesai',
             self::STATUS_CANCELLED => 'Dibatalkan',
@@ -142,7 +154,7 @@ class Booking extends Model
             self::STATUS_CONFIRMED => 'bg-blue-100 text-blue-800 border-blue-200',
             self::STATUS_CHECKED_IN => 'bg-emerald-100 text-emerald-800 border-emerald-200',
             self::STATUS_COMPLETED => 'bg-slate-100 text-slate-800 border-slate-200',
-            self::STATUS_CANCELLED => 'bg-rose-100 text-rose-800 border-rose-200',
+            self::STATUS_CANCELLED, self::STATUS_REJECTED => 'bg-rose-100 text-rose-800 border-rose-200',
             self::STATUS_EXPIRED => 'bg-gray-100 text-gray-600 border-gray-200',
             default => 'bg-gray-100 text-gray-800 border-gray-200',
         };

@@ -21,16 +21,19 @@ class PublicController extends Controller
 
     public function index(): View
     {
-        $gors = Gor::withCount(['courts' => fn ($q) => $q->active()])
+        $gors = Gor::orderBy('code')
+            ->withCount(['courts' => fn ($q) => $q->active()])
             ->with(['courts' => fn ($q) => $q->active()->with('sportCategory')])
             ->get();
 
         $categories = SportCategory::active()
+            ->whereHas('courts', fn ($q) => $q->active())
             ->withCount(['courts' => fn ($q) => $q->active()])
             ->get();
 
         $popularCourts = Court::active()
             ->with(['gor', 'sportCategory'])
+            ->with('images')
             ->withCount('bookingDetails')
             ->orderByDesc('booking_details_count')
             ->take(6)
@@ -43,13 +46,9 @@ class PublicController extends Controller
 
         $stats = [
             'total_gor' => Gor::count(),
-            'total_categories' => SportCategory::active()->count(),
+            'total_categories' => SportCategory::active()->whereHas('courts', fn ($q) => $q->active())->count(),
             'total_courts' => Court::active()->count(),
-            'total_bookings' => Booking::whereIn('status', [
-                Booking::STATUS_CONFIRMED,
-                Booking::STATUS_CHECKED_IN,
-                Booking::STATUS_COMPLETED,
-            ])->count(),
+            'total_bookings' => Booking::count(),
         ];
 
         return view('public.home', compact('gors', 'categories', 'popularCourts', 'announcements', 'stats'));
@@ -57,7 +56,8 @@ class PublicController extends Controller
 
     public function gors(): View
     {
-        $gors = Gor::withCount(['courts' => fn ($q) => $q->active()])
+        $gors = Gor::orderBy('code')
+            ->withCount(['courts' => fn ($q) => $q->active()])
             ->with(['courts.sportCategory', 'operatingHours'])
             ->get();
 
@@ -79,7 +79,7 @@ class PublicController extends Controller
 
     public function facilities(Request $request): View
     {
-        $query = Court::active()->with(['gor.operatingHours', 'sportCategory']);
+        $query = Court::active()->with(['gor.operatingHours', 'sportCategory', 'images']);
 
         if ($request->filled('q')) {
             $q = $request->input('q');
@@ -100,7 +100,9 @@ class PublicController extends Controller
 
         $courts = $query->orderBy('gor_id')->orderBy('sport_category_id')->paginate(12)->withQueryString();
         $gors = Gor::active()->withCount(['courts' => fn ($q) => $q->active()])->get();
-        $categories = SportCategory::active()->withCount(['courts' => fn ($q) => $q->active()])->get();
+        $categories = SportCategory::active()
+            ->whereHas('courts', fn ($q) => $q->active())
+            ->withCount(['courts' => fn ($q) => $q->active()])->get();
 
         return view('public.facilities', compact('courts', 'gors', 'categories'));
     }

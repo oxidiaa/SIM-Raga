@@ -65,7 +65,9 @@ class CourtController extends Controller
             $data['image'] = $request->file('image')->store('courts', 'public');
         }
 
+        unset($data['images']);
         $court = Court::create($data);
+        $this->storeImages($request, $court);
         $this->activityLogService->log('court.created', $court, "Menambahkan lapangan {$court->name} ({$court->code}).");
 
         return redirect()->route('admin.courts.index')->with('success', 'Data lapangan berhasil ditambahkan.');
@@ -90,6 +92,8 @@ class CourtController extends Controller
             $data['image'] = $request->file('image')->store('courts', 'public');
         }
 
+        unset($data['images']);
+        $this->storeImages($request, $court);
         $oldPrice = $court->base_price;
         $court->update($data);
 
@@ -115,6 +119,34 @@ class CourtController extends Controller
         $this->activityLogService->log('court.deleted', $court, "Menghapus lapangan {$court->name}.");
 
         return redirect()->route('admin.courts.index')->with('success', 'Data lapangan berhasil dihapus.');
+    }
+
+    protected function storeImages(Request $request, Court $court): void
+    {
+        if (! $request->hasFile('images')) {
+            return;
+        }
+
+        $order = (int) $court->images()->max('sort_order');
+        $hasPrimary = $court->images()->where('is_primary', true)->exists();
+
+        foreach ($request->file('images') as $file) {
+            $court->images()->create([
+                'path' => $file->store('courts', 'public'),
+                'is_primary' => ! $hasPrimary,
+                'sort_order' => ++$order,
+            ]);
+            $hasPrimary = true;
+        }
+    }
+
+    public function destroyImage(\App\Models\FacilityImage $image): RedirectResponse
+    {
+        $this->authorize('update', $image->court);
+        \Illuminate\Support\Facades\Storage::disk('public')->delete($image->path);
+        $image->delete();
+
+        return back()->with('success', 'Foto fasilitas berhasil dihapus.');
     }
 
     public function pricingIndex(Request $request): View

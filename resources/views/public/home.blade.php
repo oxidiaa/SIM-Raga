@@ -31,7 +31,7 @@
                 <div class="aspect-video rounded-xl bg-gradient-to-tr from-emerald-600/30 to-sky-500/20 border border-white/15 flex flex-col items-center justify-center text-center p-6">
                     <span class="text-4xl mb-2">🏟️</span>
                     <p class="font-bold text-white text-lg">3 Gelanggang Olahraga Unggulan</p>
-                    <p class="text-xs text-slate-300 mt-1">Panatayudha • Adiarsa • Singaperbangsa</p>
+                    <p class="text-xs text-slate-300 mt-1">Singaperbangsa • Panatayudha • Adiarsa</p>
                 </div>
                 <div class="grid grid-cols-2 gap-3 text-xs">
                     <div class="bg-white/10 rounded-xl p-3">
@@ -48,8 +48,22 @@
     </div>
 </section>
 
+<!-- Pencarian GOR & Fasilitas -->
+<section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-30">
+    <form method="GET" action="{{ route('public.facilities') }}" class="bg-white rounded-2xl shadow-lg border border-slate-200 p-3 grid grid-cols-1 md:grid-cols-12 gap-2.5">
+        <input type="text" name="q" placeholder="Cari GOR atau fasilitas (mis. tenis, voli, basket)..." class="md:col-span-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:bg-white focus:border-[#112d4e]">
+        <select name="gor_id" class="md:col-span-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm outline-none">
+            <option value="">Semua GOR</option>
+            @foreach($gors as $g)
+                <option value="{{ $g->id }}">{{ $g->name }}</option>
+            @endforeach
+        </select>
+        <button type="submit" class="md:col-span-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3 transition">Cari Fasilitas</button>
+    </form>
+</section>
+
 <!-- 2. Statistik Jumlah GOR & Fasilitas -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 relative z-20">
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Gelanggang Olahraga</p>
@@ -59,7 +73,7 @@
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Cabang Olahraga</p>
             <p class="text-3xl font-extrabold text-[#112d4e] mt-1">{{ $stats['total_categories'] }}</p>
-            <p class="text-xs text-emerald-600 font-medium mt-1">15 fasilitas lintas GOR</p>
+            <p class="text-xs text-emerald-600 font-medium mt-1">Jenis olahraga dengan lapangan aktif</p>
         </div>
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Unit Lapangan Aktif</p>
@@ -67,9 +81,9 @@
             <p class="text-xs text-emerald-600 font-medium mt-1">Siap digunakan masyarakat</p>
         </div>
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Reservasi Sukses</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Reservasi</p>
             <p class="text-3xl font-extrabold text-[#112d4e] mt-1">{{ $stats['total_bookings'] }}</p>
-            <p class="text-xs text-emerald-600 font-medium mt-1">Terverifikasi sistem</p>
+            <p class="text-xs text-emerald-600 font-medium mt-1">Tercatat di sistem</p>
         </div>
     </div>
 </section>
@@ -129,10 +143,10 @@
         <div class="text-center max-w-2xl mx-auto mb-10">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Cabang Olahraga</span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-[#112d4e] mt-1">Pilih Kategori Olahraga</h2>
-            <p class="text-sm text-slate-500 mt-2">Tersedia 5 cabang olahraga utama di seluruh GOR Kabupaten Karawang.</p>
+            <p class="text-sm text-slate-500 mt-2">Tersedia {{ $categories->count() }} cabang olahraga di GOR Kabupaten Karawang.</p>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            @php($icons = ['badminton' => '🏸', 'futsal' => '⚽', 'basket' => '🏀', 'sepak-bola' => '🥅', 'voli' => '🏐'])
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            @php($icons = ['badminton' => '🏸', 'futsal' => '⚽', 'basket' => '🏀', 'sepak-bola' => '🥅', 'voli' => '🏐', 'tenis' => '🎾', 'atletik' => '🏃', 'panjat-tebing' => '🧗', 'serbaguna' => '🏛️'])
             @foreach($categories as $cat)
                 <a href="{{ route('public.facilities', ['category_id' => $cat->id]) }}" class="group rounded-2xl border border-slate-200 p-5 text-center hover:border-emerald-500 hover:shadow-sm transition bg-slate-50/50">
                     <div class="text-3xl mb-2">{{ $icons[$cat->slug] ?? '🏅' }}</div>

@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SportCategoryController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\Pelanggan\DashboardController as PelangganDashboardController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
@@ -28,14 +29,19 @@ Route::get('/api/calendar-events', [PublicController::class, 'calendarEvents'])-
 Route::get('/informasi', [PublicController::class, 'announcements'])->name('public.announcements');
 
 // Booking Flow (Public & Authenticated)
-Route::get('/booking', [BookingController::class, 'create'])->name('booking.create');
 Route::get('/api/booking/courts', [BookingController::class, 'getCourts'])->name('api.booking.courts');
 Route::get('/api/booking/slots', [BookingController::class, 'getAvailableSlots'])->name('api.booking.slots');
-Route::post('/booking', [BookingController::class, 'store'])->middleware('throttle:15,1')->name('booking.store');
-Route::get('/booking/{bookingCode}', [BookingController::class, 'show'])->name('booking.show');
-Route::post('/booking/{bookingCode}/payment', [BookingController::class, 'submitPayment'])->name('booking.payment');
-Route::get('/booking/{bookingCode}/invoice-pdf', [BookingController::class, 'downloadInvoice'])->name('booking.invoice.pdf');
-Route::get('/booking/{bookingCode}/ticket-pdf', [BookingController::class, 'downloadTicket'])->name('booking.ticket.pdf');
+Route::get('/verifikasi/{bookingCode}', [BookingController::class, 'verify'])->name('booking.verify');
+
+// Booking wajib login: setiap reservasi terikat ke akun & hanya dapat diakses pemiliknya/petugas GOR terkait.
+Route::middleware('auth')->group(function () {
+    Route::get('/booking', [BookingController::class, 'create'])->name('booking.create');
+    Route::post('/booking', [BookingController::class, 'store'])->middleware('throttle:15,1')->name('booking.store');
+    Route::get('/booking/{bookingCode}', [BookingController::class, 'show'])->name('booking.show');
+    Route::post('/booking/{bookingCode}/payment', [BookingController::class, 'submitPayment'])->name('booking.payment');
+    Route::get('/booking/{bookingCode}/invoice-pdf', [BookingController::class, 'downloadInvoice'])->name('booking.invoice.pdf');
+    Route::get('/booking/{bookingCode}/ticket-pdf', [BookingController::class, 'downloadTicket'])->name('booking.ticket.pdf');
+});
 
 // Midtrans Webhook
 Route::post('/webhook/midtrans', [MidtransWebhookController::class, 'handle'])->name('webhook.midtrans');
@@ -46,6 +52,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+
+    Route::get('/lupa-password', [PasswordResetController::class, 'showForgot'])->name('password.request');
+    Route::post('/lupa-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
@@ -58,6 +69,7 @@ Route::middleware(['auth', 'role:pelanggan'])->prefix('pelanggan')->name('pelang
     Route::post('/booking/{booking}/review', [PelangganDashboardController::class, 'submitReview'])->name('bookings.review');
     Route::get('/profil', [PelangganDashboardController::class, 'profile'])->name('profile');
     Route::put('/profil', [PelangganDashboardController::class, 'updateProfile'])->name('profile.update');
+    Route::put('/profil/password', [PelangganDashboardController::class, 'updatePassword'])->name('password.change');
 });
 
 // Petugas Dashboard
@@ -84,6 +96,7 @@ Route::middleware(['auth', 'role:super_admin,admin_gor'])->prefix('admin')->name
     Route::post('/time-slots/{timeSlot}/toggle', [AdminGorController::class, 'toggleTimeSlot'])->name('time-slots.toggle');
 
     // Courts & Pricing
+    Route::delete('/courts/images/{image}', [CourtController::class, 'destroyImage'])->name('courts.images.destroy');
     Route::resource('courts', CourtController::class)->except(['show']);
     Route::get('/tarif', [CourtController::class, 'pricingIndex'])->name('pricing.index');
     Route::post('/tarif', [CourtController::class, 'storePricingRule'])->name('pricing.store');
@@ -91,6 +104,9 @@ Route::middleware(['auth', 'role:super_admin,admin_gor'])->prefix('admin')->name
 
     // Bookings & Payments
     Route::get('/bookings', [BookingManagementController::class, 'index'])->name('bookings.index');
+    Route::get('/bookings/{booking}', [BookingManagementController::class, 'show'])->name('bookings.show');
+    Route::post('/bookings/{booking}/approve', [BookingManagementController::class, 'approve'])->name('bookings.approve');
+    Route::post('/bookings/{booking}/reject', [BookingManagementController::class, 'reject'])->name('bookings.reject');
     Route::post('/bookings/{booking}/cancel', [BookingManagementController::class, 'cancel'])->name('bookings.cancel');
     Route::get('/pembayaran', [BookingManagementController::class, 'payments'])->name('payments.index');
     Route::post('/pembayaran/{payment}/verify', [BookingManagementController::class, 'verifyPayment'])->name('payments.verify');

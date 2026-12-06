@@ -29,6 +29,7 @@
                     <input type="checkbox" name="remember" class="rounded border-slate-300 text-[#112d4e]">
                     Ingat saya
                 </label>
+                <a href="{{ route('password.request') }}" class="font-semibold text-emerald-600 hover:underline">Lupa kata sandi?</a>
             </div>
             <button type="submit" class="w-full py-3 rounded-xl bg-[#112d4e] hover:bg-[#0b1f33] text-white font-bold text-sm transition shadow-sm">
                 Masuk Sekarang

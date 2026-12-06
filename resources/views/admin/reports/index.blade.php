@@ -36,7 +36,7 @@
                 <label class="block text-xs font-bold mb-1">Status</label>
                 <select name="status" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
                     <option value="">Semua</option>
-                    @foreach(['pending', 'confirmed', 'checked_in', 'completed', 'cancelled', 'expired'] as $s)
+                    @foreach(['pending', 'confirmed', 'rejected', 'checked_in', 'completed', 'cancelled', 'expired'] as $s)
                         <option value="{{ $s }}" @selected(request('status') === $s)>{{ ucfirst($s) }}</option>
                     @endforeach
                 </select>

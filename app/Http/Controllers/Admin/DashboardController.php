@@ -20,9 +20,10 @@ class DashboardController extends Controller
         $gorIds = $user->assignedGorIds();
 
         $totalGor = $user->isSuperAdmin() ? Gor::count() : count($gorIds);
-        $totalCourts = Court::whereIn('gor_id', $gorIds)->count();
+        $totalCourts = Court::active()->whereIn('gor_id', $gorIds)->count();
+        $totalBookings = Booking::whereIn('gor_id', $gorIds)->count();
         $todayBookings = Booking::whereIn('gor_id', $gorIds)->whereDate('booking_date', today())->count();
-        $waitingPayment = Booking::whereIn('gor_id', $gorIds)->where('status', Booking::STATUS_PENDING)->count();
+        $waitingApproval = Booking::whereIn('gor_id', $gorIds)->where('status', Booking::STATUS_PENDING)->count();
         $waitingVerification = Payment::where('status', Payment::STATUS_PENDING)
             ->whereHas('booking', fn ($q) => $q->whereIn('gor_id', $gorIds))
             ->count();
@@ -33,7 +34,7 @@ class DashboardController extends Controller
             ->whereHas('booking', fn ($q) => $q->whereIn('gor_id', $gorIds))
             ->sum('amount');
 
-        // Utilization rate (booked slots this month vs total active court-slots this month)
+        // Tingkat penggunaan: slot terpesan bulan ini vs kapasitas slot (lapangan aktif x slot aktif x hari).
         $bookedSlotsThisMonth = BookingDetail::whereMonth('slot_date', now()->month)
             ->whereYear('slot_date', now()->year)
             ->whereIn('slot_status', [BookingDetail::SLOT_CONFIRMED, BookingDetail::SLOT_LOCKED])
@@ -42,7 +43,6 @@ class DashboardController extends Controller
         $possibleMonthlySlots = max(1, $totalCourts * 14 * now()->daysInMonth);
         $utilizationRate = round(($bookedSlotsThisMonth / $possibleMonthlySlots) * 100, 1);
 
-        // Monthly chart data (last 6 months)
         $months = [];
         $monthlyBookingsData = [];
         $monthlyRevenueData = [];
@@ -60,7 +60,6 @@ class DashboardController extends Controller
                 ->sum('amount');
         }
 
-        // Popular sport categories
         $popularSports = DB::table('booking_details')
             ->join('courts', 'booking_details.court_id', '=', 'courts.id')
             ->join('sport_categories', 'courts.sport_category_id', '=', 'sport_categories.id')
@@ -69,6 +68,28 @@ class DashboardController extends Controller
             ->groupBy('sport_categories.name')
             ->orderByDesc('total')
             ->get();
+
+        // Penggunaan lapangan: jam terpesan per lapangan (10 teratas).
+        $courtUsage = DB::table('booking_details')
+            ->join('courts', 'booking_details.court_id', '=', 'courts.id')
+            ->whereIn('courts.gor_id', $gorIds)
+            ->whereIn('booking_details.slot_status', [BookingDetail::SLOT_CONFIRMED, BookingDetail::SLOT_LOCKED])
+            ->select('courts.name', DB::raw('COUNT(*) as total'))
+            ->groupBy('courts.id', 'courts.name')
+            ->orderByDesc('total')
+            ->limit(10)
+            ->get();
+
+        // Statistik per lokasi GOR: jumlah booking & pendapatan.
+        $gorStats = Gor::whereIn('id', $gorIds)->orderBy('code')->get()->map(function (Gor $gor) {
+            return [
+                'name' => $gor->name,
+                'bookings' => Booking::where('gor_id', $gor->id)->count(),
+                'revenue' => (float) Payment::where('status', Payment::STATUS_PAID)
+                    ->whereHas('booking', fn ($q) => $q->where('gor_id', $gor->id))
+                    ->sum('amount'),
+            ];
+        });
 
         $recentBookings = Booking::with(['gor', 'details.court', 'latestPayment'])
             ->whereIn('gor_id', $gorIds)
@@ -79,8 +100,9 @@ class DashboardController extends Controller
         return view('admin.dashboard', compact(
             'totalGor',
             'totalCourts',
+            'totalBookings',
             'todayBookings',
-            'waitingPayment',
+            'waitingApproval',
             'waitingVerification',
             'confirmedBookings',
             'totalRevenue',
@@ -89,6 +111,8 @@ class DashboardController extends Controller
             'monthlyBookingsData',
             'monthlyRevenueData',
             'popularSports',
+            'courtUsage',
+            'gorStats',
             'recentBookings'
         ));
     }

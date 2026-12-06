@@ -27,6 +27,8 @@ class DashboardController extends Controller
         $bookingsQuery = Booking::where('user_id', $user->id);
 
         $stats = [
+            'pending' => (clone $bookingsQuery)->where('status', Booking::STATUS_PENDING)->count(),
+            'approved' => (clone $bookingsQuery)->whereIn('status', [Booking::STATUS_CONFIRMED, Booking::STATUS_CHECKED_IN])->count(),
             'total' => (clone $bookingsQuery)->count(),
             'active' => (clone $bookingsQuery)->whereIn('status', [Booking::STATUS_PENDING, Booking::STATUS_CONFIRMED, Booking::STATUS_CHECKED_IN])->count(),
             'upcoming' => (clone $bookingsQuery)->whereIn('status', [Booking::STATUS_CONFIRMED])->whereDate('booking_date', '>=', today())->count(),
@@ -39,7 +41,9 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        return view('pelanggan.dashboard', compact('stats', 'recentBookings'));
+        $notifications = \App\Models\Notification::where('user_id', $user->id)->latest()->take(5)->get();
+
+        return view('pelanggan.dashboard', compact('stats', 'recentBookings', 'notifications'));
     }
 
     public function bookings(Request $request): View
@@ -115,6 +119,18 @@ class DashboardController extends Controller
         );
 
         return back()->with('success', 'Terima kasih atas ulasan Anda.');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ]);
+
+        Auth::user()->update(['password' => $data['password']]);
+
+        return back()->with('success', 'Kata sandi berhasil diubah.');
     }
 
     public function profile(): View

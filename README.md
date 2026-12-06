@@ -8,7 +8,7 @@ Portal reservasi dan manajemen Gelanggang Olahraga (GOR) berbasis **Laravel 13**
 ## Fitur Utama
 
 1. **Multi-GOR & Multi-Unit Lapangan Dinamis**
-   - 3 GOR terdaftar: **GOR Panatayudha Karawang**, **GOR Adiarsa Karawang**, dan **GOR Singaperbangsa Karawang**.
+   - 3 GOR terdaftar: **GOR Singaperbangsa Karawang**, **GOR Panatayudha Karawang**, dan **GOR Adiarsa Karawang**.
    - 5 Cabang Olahraga di tiap GOR (Badminton, Futsal, Basket, Sepak Bola, Voli) dengan jumlah unit lapangan dinamis.
 2. **Sistem Multi-Role & Isolasi Akses**
    - **Super Admin**: Manajemen penuh seluruh GOR, pengguna, petugas, kategori, tarif, laporan, pengaturan, dan log aktivitas.

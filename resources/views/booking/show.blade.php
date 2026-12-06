@@ -9,6 +9,8 @@
                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Bukti Reservasi</span>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-[#112d4e] mt-1">{{ $booking->booking_code }}</h1>
                 <p class="text-xs text-slate-500 mt-1">Dibuat pada {{ $booking->created_at->format('d M Y H:i') }} WIB</p>
+                <img src="{{ $qr }}" alt="QR Verifikasi" class="w-24 h-24 mt-3 rounded-lg border border-slate-200">
+                <p class="text-[10px] text-slate-400">Scan untuk verifikasi reservasi</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="px-3 py-1.5 rounded-full text-xs font-bold border {{ $booking->statusBadgeClass() }}">

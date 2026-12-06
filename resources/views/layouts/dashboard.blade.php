@@ -56,26 +56,26 @@
                         <span>💰</span><span x-show="sidebarOpen">Tarif Sewa</span>
                     </a>
                     <a href="{{ route('admin.bookings.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.bookings.*') ? 'bg-emerald-600 text-white font-semibold' : 'hover:bg-white/10 text-slate-300' }}">
-                        <span>📅</span><span x-show="sidebarOpen">Booking</span>
+                        <span>📅</span><span x-show="sidebarOpen">Data Reservasi</span>
                     </a>
                     <a href="{{ route('admin.payments.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.payments.*') ? 'bg-emerald-600 text-white font-semibold' : 'hover:bg-white/10 text-slate-300' }}">
                         <span>💳</span><span x-show="sidebarOpen">Pembayaran</span>
                     </a>
                     <a href="{{ route('admin.maintenance.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.maintenance.*') ? 'bg-emerald-600 text-white font-semibold' : 'hover:bg-white/10 text-slate-300' }}">
-                        <span>🔧</span><span x-show="sidebarOpen">Maintenance</span>
+                        <span>🔧</span><span x-show="sidebarOpen">Jadwal Libur & Penutupan</span>
                     </a>
                     <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.reports.*') ? 'bg-emerald-600 text-white font-semibold' : 'hover:bg-white/10 text-slate-300' }}">
                         <span>📈</span><span x-show="sidebarOpen">Laporan</span>
                     </a>
                     @if($user->isSuperAdmin())
                         <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.users.*') ? 'bg-emerald-600 text-white font-semibold' : 'hover:bg-white/10 text-slate-300' }}">
-                            <span>👥</span><span x-show="sidebarOpen">Pengguna & Petugas</span>
+                            <span>👥</span><span x-show="sidebarOpen">Data Pengguna</span>
                         </a>
                         <a href="{{ route('admin.announcements.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.announcements.*') ? 'bg-emerald-600 text-white font-semibold' : 'hover:bg-white/10 text-slate-300' }}">
                             <span>📢</span><span x-show="sidebarOpen">Pengumuman</span>
                         </a>
                         <a href="{{ route('admin.settings.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.settings.*') ? 'bg-emerald-600 text-white font-semibold' : 'hover:bg-white/10 text-slate-300' }}">
-                            <span>⚙️</span><span x-show="sidebarOpen">Pengaturan Website</span>
+                            <span>⚙️</span><span x-show="sidebarOpen">Pengaturan Sistem</span>
                         </a>
                         <a href="{{ route('admin.activity-logs.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.activity-logs.*') ? 'bg-emerald-600 text-white font-semibold' : 'hover:bg-white/10 text-slate-300' }}">
                             <span>🛡️</span><span x-show="sidebarOpen">Log Aktivitas</span>

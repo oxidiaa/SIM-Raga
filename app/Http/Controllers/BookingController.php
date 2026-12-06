@@ -13,6 +13,7 @@ use App\Models\SportCategory;
 use App\Services\AvailabilityService;
 use App\Services\BookingService;
 use App\Services\PaymentService;
+use App\Services\QrCodeService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -20,6 +21,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class BookingController extends Controller
@@ -27,13 +29,16 @@ class BookingController extends Controller
     public function __construct(
         protected AvailabilityService $availabilityService,
         protected BookingService $bookingService,
-        protected PaymentService $paymentService
+        protected PaymentService $paymentService,
+        protected QrCodeService $qrCodeService
     ) {}
 
     public function create(Request $request): View
     {
-        $gors = Gor::active()->get();
-        $categories = SportCategory::active()->get();
+        $gors = Gor::active()->orderBy('code')->get();
+        $categories = SportCategory::active()
+            ->whereHas('courts', fn ($q) => $q->where('status', 'active'))
+            ->get();
         $selectedGorId = $request->integer('gor_id') ?: null;
         $selectedCategoryId = $request->integer('category_id') ?: null;
         $selectedCourtId = $request->integer('court_id') ?: null;
@@ -80,9 +85,7 @@ class BookingController extends Controller
         $court = Court::with('gor')->findOrFail($request->integer('court_id'));
         $date = Carbon::parse($request->input('date'));
 
-        $result = $this->availabilityService->getSlotsForCourtAndDate($court, $date);
-
-        return response()->json($result);
+        return response()->json($this->availabilityService->getSlotsForCourtAndDate($court, $date));
     }
 
     public function store(StoreBookingRequest $request): RedirectResponse
@@ -102,13 +105,7 @@ class BookingController extends Controller
 
     public function show(string $bookingCode): View
     {
-        $booking = Booking::with([
-            'gor',
-            'details.court.sportCategory',
-            'details.timeSlot',
-            'payments',
-            'latestPayment',
-        ])->where('booking_code', $bookingCode)->firstOrFail();
+        $booking = $this->findOwnedBooking($bookingCode);
 
         $bankInfo = [
             'bank_name' => Setting::getValue('bank_name', 'Bank BJB'),
@@ -119,14 +116,20 @@ class BookingController extends Controller
         $midtransEnabled = (bool) Setting::getValue('midtrans_enabled', false)
             && ! empty(config('services.midtrans.server_key'));
 
-        return view('booking.show', compact('booking', 'bankInfo', 'midtransEnabled'));
+        $qr = $this->qrCodeService->forBooking($booking->booking_code);
+
+        return view('booking.show', compact('booking', 'bankInfo', 'midtransEnabled', 'qr'));
     }
 
     public function submitPayment(StorePaymentProofRequest $request, string $bookingCode): RedirectResponse
     {
         $booking = Booking::where('booking_code', $bookingCode)->firstOrFail();
+        $this->authorize('view', $booking);
 
-        if (! in_array($booking->status, [Booking::STATUS_PENDING], true)) {
+        // Hanya pemilik booking yang boleh mengirim pembayaran.
+        abort_unless($booking->user_id === Auth::id(), 403);
+
+        if ($booking->status !== Booking::STATUS_PENDING) {
             return back()->withErrors(['payment' => 'Status booking tidak dapat menerima pembayaran baru.']);
         }
 
@@ -158,29 +161,47 @@ class BookingController extends Controller
 
     public function downloadInvoice(string $bookingCode): Response
     {
-        $booking = Booking::with([
-            'gor',
-            'details.court.sportCategory',
-            'details.timeSlot',
-            'latestPayment',
-        ])->where('booking_code', $bookingCode)->firstOrFail();
+        $booking = $this->findOwnedBooking($bookingCode);
+        $qr = $this->qrCodeService->forBooking($booking->booking_code);
 
-        $pdf = Pdf::loadView('pdf.invoice', compact('booking'));
-
-        return $pdf->download("Invoice-{$booking->booking_code}.pdf");
+        return Pdf::loadView('pdf.invoice', compact('booking', 'qr'))
+            ->download("Invoice-{$booking->booking_code}.pdf");
     }
 
     public function downloadTicket(string $bookingCode): Response
+    {
+        $booking = $this->findOwnedBooking($bookingCode);
+        $qr = $this->qrCodeService->forBooking($booking->booking_code);
+
+        return Pdf::loadView('pdf.ticket', compact('booking', 'qr'))
+            ->download("Tiket-{$booking->booking_code}.pdf");
+    }
+
+    /**
+     * Halaman verifikasi publik (hasil scan QR). Hanya menampilkan data minimal tanpa data pribadi.
+     */
+    public function verify(string $bookingCode): View
+    {
+        $booking = Booking::with(['gor', 'details.court'])->where('booking_code', $bookingCode)->first();
+
+        return view('booking.verify', [
+            'booking' => $booking,
+            'maskedName' => $booking ? Str::mask($booking->customer_name, '*', 2) : null,
+        ]);
+    }
+
+    protected function findOwnedBooking(string $bookingCode): Booking
     {
         $booking = Booking::with([
             'gor',
             'details.court.sportCategory',
             'details.timeSlot',
+            'payments',
             'latestPayment',
         ])->where('booking_code', $bookingCode)->firstOrFail();
 
-        $pdf = Pdf::loadView('pdf.ticket', compact('booking'));
+        $this->authorize('view', $booking);
 
-        return $pdf->download("Tiket-{$booking->booking_code}.pdf");
+        return $booking;
     }
 }

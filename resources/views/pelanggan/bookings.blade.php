@@ -7,7 +7,7 @@
         <form method="GET" class="flex items-center gap-2">
             <select name="status" class="rounded-xl border border-slate-300 px-3 py-2 text-xs">
                 <option value="">Semua Status</option>
-                @foreach(['pending' => 'Menunggu Pembayaran', 'confirmed' => 'Dikonfirmasi', 'checked_in' => 'Checked-In', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan', 'expired' => 'Kedaluwarsa'] as $k => $v)
+                @foreach(['pending' => 'Menunggu Pembayaran', 'confirmed' => 'Dikonfirmasi', 'checked_in' => 'Checked-In', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan', 'expired' => 'Kedaluwarsa', 'rejected' => 'Ditolak'] as $k => $v)
                     <option value="{{ $k }}" @selected(request('status') === $k)>{{ $v }}</option>
                 @endforeach
             </select>

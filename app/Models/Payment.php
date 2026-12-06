@@ -84,7 +84,7 @@ class Payment extends Model
             self::STATUS_UNPAID => 'Belum Dibayar',
             self::STATUS_PENDING => 'Menunggu Verifikasi',
             self::STATUS_PAID => 'Lunas',
-            self::STATUS_FAILED => 'Gagal / Ditolak',
+            self::STATUS_FAILED => 'Ditolak',
             self::STATUS_EXPIRED => 'Kedaluwarsa',
             self::STATUS_REFUNDED => 'Dikembalikan',
             default => ucfirst($this->status),

@@ -34,6 +34,15 @@ class BookingPolicy
             && in_array($booking->status, [Booking::STATUS_PENDING, Booking::STATUS_CONFIRMED], true);
     }
 
+    public function approve(User $user, Booking $booking): bool
+    {
+        if ($user->isSuperAdmin()) {
+            return true;
+        }
+
+        return $user->isAdminGor() && in_array($booking->gor_id, $user->assignedGorIds(), true);
+    }
+
     public function checkIn(User $user, Booking $booking): bool
     {
         if ($user->isSuperAdmin()) {

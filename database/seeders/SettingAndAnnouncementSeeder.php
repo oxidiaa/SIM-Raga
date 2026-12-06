@@ -35,7 +35,7 @@ class SettingAndAnnouncementSeeder extends Seeder
                 'title' => 'Peluncuran Sistem Reservasi Online SIM-RAGA Kabupaten Karawang',
                 'slug' => 'peluncuran-sistem-reservasi-online-sim-raga',
                 'category' => 'Pengumuman Resmi',
-                'content' => 'DISPARPORA Kabupaten Karawang resmi menghadirkan portal SIM-RAGA untuk memudahkan masyarakat dalam mengecek ketersediaan dan melakukan pemesanan lapangan olahraga di GOR Panatayudha, GOR Adiarsa, dan GOR Singaperbangsa secara transparan dan daring.',
+                'content' => 'DISPARPORA Kabupaten Karawang resmi menghadirkan portal SIM-RAGA untuk memudahkan masyarakat dalam mengecek ketersediaan dan melakukan pemesanan fasilitas olahraga di Stadion Singaperbangsa, GOR Panatayudha, dan GOR Sport Hall Adiarsa secara transparan dan daring.',
                 'is_published' => true,
                 'published_at' => now()->subDays(2),
                 'created_by' => $admin?->id,

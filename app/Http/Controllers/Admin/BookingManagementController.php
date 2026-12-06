@@ -47,6 +47,41 @@ class BookingManagementController extends Controller
         return view('admin.bookings.index', compact('bookings', 'gors'));
     }
 
+    public function show(Booking $booking): View
+    {
+        $this->authorize('view', $booking);
+        $booking->load(['gor', 'user', 'details.court.sportCategory', 'details.timeSlot', 'payments.verifier', 'refunds', 'approver']);
+
+        return view('admin.bookings.show', compact('booking'));
+    }
+
+    public function approve(Booking $booking): RedirectResponse
+    {
+        $this->authorize('approve', $booking);
+
+        try {
+            $this->bookingService->approveBooking($booking, Auth::user());
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['booking' => $e->getMessage()]);
+        }
+
+        return back()->with('success', "Booking {$booking->booking_code} disetujui.");
+    }
+
+    public function reject(Request $request, Booking $booking): RedirectResponse
+    {
+        $this->authorize('approve', $booking);
+        $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
+
+        try {
+            $this->bookingService->rejectBooking($booking, $data['reason'], Auth::user());
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['booking' => $e->getMessage()]);
+        }
+
+        return back()->with('success', "Booking {$booking->booking_code} ditolak.");
+    }
+
     public function cancel(Request $request, Booking $booking): RedirectResponse
     {
         $this->authorize('cancel', $booking);

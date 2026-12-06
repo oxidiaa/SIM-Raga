@@ -58,6 +58,18 @@ class Court extends Model
         return $this->hasMany(PricingRule::class)->orderByDesc('priority');
     }
 
+    public function images(): HasMany
+    {
+        return $this->hasMany(FacilityImage::class)->orderByDesc('is_primary')->orderBy('sort_order');
+    }
+
+    public function getCoverUrlAttribute(): ?string
+    {
+        $path = $this->images->first()?->path ?? $this->image;
+
+        return $path ? asset('storage/' . $path) : null;
+    }
+
     public function pricingHistories(): HasMany
     {
         return $this->hasMany(PricingHistory::class)->latest();

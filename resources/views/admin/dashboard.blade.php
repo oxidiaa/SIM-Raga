@@ -11,14 +11,14 @@
             <p class="text-xs text-emerald-600 mt-1">Okupansi Bulan Ini: {{ $utilizationRate }}%</p>
         </div>
         <div class="bg-white rounded-2xl p-5 border border-slate-200">
-            <p class="text-xs font-semibold text-slate-400 uppercase">Booking Hari Ini</p>
-            <p class="text-2xl font-extrabold text-[#112d4e] mt-1">{{ $todayBookings }}</p>
-            <p class="text-xs text-slate-500 mt-1">Berhasil Total: {{ $confirmedBookings }}</p>
+            <p class="text-xs font-semibold text-slate-400 uppercase">Total Reservasi</p>
+            <p class="text-2xl font-extrabold text-[#112d4e] mt-1">{{ $totalBookings }}</p>
+            <p class="text-xs text-slate-500 mt-1">Hari ini: {{ $todayBookings }} • Berhasil: {{ $confirmedBookings }}</p>
         </div>
         <div class="bg-white rounded-2xl p-5 border border-slate-200">
             <p class="text-xs font-semibold text-slate-400 uppercase">Menunggu Proses</p>
-            <p class="text-2xl font-extrabold text-amber-600 mt-1">{{ $waitingPayment }} Bayar • {{ $waitingVerification }} Verif</p>
-            <a href="{{ route('admin.payments.index', ['status' => 'pending']) }}" class="text-xs text-[#112d4e] font-semibold hover:underline mt-1 inline-block">Verifikasi Sekarang &rarr;</a>
+            <p class="text-2xl font-extrabold text-amber-600 mt-1">{{ $waitingApproval }} Persetujuan • {{ $waitingVerification }} Verifikasi</p>
+            <a href="{{ route('admin.bookings.index', ['status' => 'pending']) }}" class="text-xs text-[#112d4e] font-semibold hover:underline mt-1 inline-block">Proses Reservasi &rarr;</a>
         </div>
         <div class="bg-white rounded-2xl p-5 border border-slate-200">
             <p class="text-xs font-semibold text-slate-400 uppercase">Total Pendapatan</p>
@@ -40,6 +40,17 @@
         <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-6">
             <h2 class="font-extrabold text-[#112d4e] text-sm mb-4">Olahraga Terpopuler</h2>
             <canvas id="sportsChart" height="200"></canvas>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6">
+            <h2 class="font-extrabold text-[#112d4e] text-sm mb-4">Penggunaan Lapangan (Jam Terpesan)</h2>
+            <canvas id="courtUsageChart" height="160"></canvas>
+        </div>
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6">
+            <h2 class="font-extrabold text-[#112d4e] text-sm mb-4">Statistik per Lokasi GOR</h2>
+            <canvas id="gorStatsChart" height="160"></canvas>
         </div>
     </div>
 
@@ -102,6 +113,24 @@ document.addEventListener('DOMContentLoaded', () => {
         type: 'line',
         data: { labels: months, datasets: [{ label: 'Pendapatan', data: revenueData, borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.1)', fill: true, tension: 0.3 }] },
         options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('courtUsageChart'), {
+        type: 'bar',
+        data: { labels: @json($courtUsage->pluck('name')), datasets: [{ label: 'Jam terpesan', data: @json($courtUsage->pluck('total')), backgroundColor: '#059669', borderRadius: 6 }] },
+        options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    const gorStats = @json($gorStats);
+    new Chart(document.getElementById('gorStatsChart'), {
+        type: 'bar',
+        data: {
+            labels: gorStats.map(g => g.name),
+            datasets: [
+                { label: 'Booking', data: gorStats.map(g => g.bookings), backgroundColor: '#112d4e', borderRadius: 6 }
+            ]
+        },
+        options: { responsive: true }
     });
 
     new Chart(document.getElementById('sportsChart'), {

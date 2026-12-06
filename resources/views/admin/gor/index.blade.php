@@ -32,6 +32,12 @@
                         <td class="py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">{{ ucfirst($g->status) }}</span></td>
                         <td class="py-3 text-right space-x-2">
                             <a href="{{ route('admin.gor.edit', $g) }}" class="text-xs font-bold text-[#112d4e] hover:underline">Edit</a>
+                            @if(auth()->user()->isSuperAdmin())
+                                <form method="POST" action="{{ route('admin.gor.destroy', $g) }}" class="inline" onsubmit="return confirm('Hapus GOR ini? Data booking tetap tersimpan.')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="text-xs font-bold text-rose-600 hover:underline">Hapus</button>
+                                </form>
+                            @endif
                         </td>
                     </tr>
                 @endforeach

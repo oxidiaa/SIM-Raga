@@ -67,7 +67,7 @@
 
     <!-- Category Filter Pills -->
     <div class="flex flex-wrap items-center gap-2">
-        @php($icons = ['badminton' => '🏸', 'futsal' => '⚽', 'basket' => '🏀', 'sepak-bola' => '🥅', 'voli' => '🏐'])
+        @php($icons = ['badminton' => '🏸', 'futsal' => '⚽', 'basket' => '🏀', 'sepak-bola' => '🥅', 'voli' => '🏐', 'tenis' => '🎾', 'atletik' => '🏃', 'panjat-tebing' => '🧗', 'serbaguna' => '🏛️'])
         <a href="{{ route('public.facilities', request()->except('category_id', 'page')) }}"
            class="px-4 py-2 rounded-full text-xs font-bold border transition {{ !request('category_id') ? 'bg-[#112d4e] text-white border-[#112d4e]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#112d4e]' }}">
             Semua Cabang ({{ $courts->total() }})
@@ -87,7 +87,8 @@
         @forelse($courts as $court)
             <div class="bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col">
                 <!-- Card Top Visual Banner -->
-                <div class="h-36 bg-gradient-to-r from-[#112d4e] to-[#1b4372] p-5 flex flex-col justify-between text-white relative">
+                <div class="h-36 bg-gradient-to-r from-[#112d4e] to-[#1b4372] p-5 flex flex-col justify-between text-white relative"
+                     @if($court->cover_url) style="background-image: linear-gradient(rgba(11,31,51,.55), rgba(11,31,51,.8)), url('{{ $court->cover_url }}'); background-size: cover; background-position: center;" @endif>
                     <div class="flex items-center justify-between">
                         <span class="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur text-[11px] font-bold">
                             {{ $icons[$court->sportCategory->slug] ?? '🏅' }} {{ $court->sportCategory->name }}
