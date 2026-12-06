@@ -79,8 +79,18 @@ class PublicController extends Controller
 
     public function facilities(Request $request): View
     {
-        $query = Court::active()->with(['gor', 'sportCategory']);
+        $query = Court::active()->with(['gor.operatingHours', 'sportCategory']);
 
+        if ($request->filled('q')) {
+            $q = $request->input('q');
+            $query->where(function ($sub) use ($q) {
+                $sub->where('name', 'like', "%{$q}%")
+                    ->orWhere('code', 'like', "%{$q}%")
+                    ->orWhere('floor_type', 'like', "%{$q}%")
+                    ->orWhereHas('gor', fn ($g) => $g->where('name', 'like', "%{$q}%")->orWhere('address', 'like', "%{$q}%"))
+                    ->orWhereHas('sportCategory', fn ($c) => $c->where('name', 'like', "%{$q}%"));
+            });
+        }
         if ($request->filled('gor_id')) {
             $query->where('gor_id', $request->integer('gor_id'));
         }
@@ -88,9 +98,9 @@ class PublicController extends Controller
             $query->where('sport_category_id', $request->integer('category_id'));
         }
 
-        $courts = $query->paginate(12)->withQueryString();
-        $gors = Gor::active()->get();
-        $categories = SportCategory::active()->get();
+        $courts = $query->orderBy('gor_id')->orderBy('sport_category_id')->paginate(12)->withQueryString();
+        $gors = Gor::active()->withCount(['courts' => fn ($q) => $q->active()])->get();
+        $categories = SportCategory::active()->withCount(['courts' => fn ($q) => $q->active()])->get();
 
         return view('public.facilities', compact('courts', 'gors', 'categories'));
     }

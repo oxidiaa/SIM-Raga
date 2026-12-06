@@ -38,6 +38,14 @@ class BookingController extends Controller
         $selectedCategoryId = $request->integer('category_id') ?: null;
         $selectedCourtId = $request->integer('court_id') ?: null;
 
+        if ($selectedCourtId && (! $selectedGorId || ! $selectedCategoryId)) {
+            $court = Court::find($selectedCourtId);
+            if ($court) {
+                $selectedGorId = $selectedGorId ?? $court->gor_id;
+                $selectedCategoryId = $selectedCategoryId ?? $court->sport_category_id;
+            }
+        }
+
         return view('booking.create', compact(
             'gors',
             'categories',
